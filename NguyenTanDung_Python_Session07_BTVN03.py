@@ -1,7 +1,53 @@
 # Phân tích:
+# INPUT:
+#   - raw_data (str): chuỗi thô từ hệ thống CRM cũ
+#     Cấu trúc: "ID; Họ tên; SĐT; Phòng ban | ID; Họ tên; SĐT; Phòng ban | ..."
+#     Vấn đề: khoảng trắng thừa, chữ hoa/thường lẫn lộn, SĐT có dấu "-" hoặc chứa chữ
+#   - choice (str): lựa chọn menu người dùng nhập (kỳ vọng "1"–"4")
+#   - search_id (str): mã nhân viên cần tìm (có thể có khoảng trắng, chữ thường)
+#
+# OUTPUT:
+#   - Chức năng 1: in nguyên chuỗi raw_data
+#   - Chức năng 2: bảng báo cáo ID | HỌ TÊN | SỐ ĐIỆN THOẠI | PHÒNG BAN
+#   - Chức năng 3: thông tin nhân viên tìm được hoặc "Không tìm thấy nhân viên"
+#   - Chức năng 4: thoát chương trình
+#   - Nhập sai: "Lựa chọn không hợp lệ, vui lòng nhập lại!"
+#
+# ĐỀ XUẤT GIẢI PHÁP:
+#   - Dùng .strip().split("|") để tách từng nhân viên
+#   - Dùng .split(";") để tách 4 trường trong mỗi nhân viên
+#   - .strip().upper() cho ID và phòng ban; .strip().title() cho họ tên
+#   - SĐT: .replace("-", "") để xóa dấu gạch, .isdigit() để kiểm tra hợp lệ
+#     Hợp lệ -> che 6 số đầu bằng "*"; không hợp lệ -> "Invalid Format"
+#   - Tìm kiếm: .strip().upper() đầu vào để khớp với ID đã chuẩn hóa
+#   - Dùng vòng lặp while True + if/elif/else để duy trì menu
+#
+# PSEUDOCODE:
+#   FUNCTION parse_employees():
+#       records <- raw_data.strip().split("|")
+#       FOR mỗi record:
+#           fields <- record.split(";")
+#           emp_id     <- fields[0].strip().upper()
+#           name       <- fields[1].strip().title()
+#           raw_phone  <- fields[2].strip()
+#           department <- fields[3].strip().upper()
+#           cleaned    <- raw_phone.replace("-", "")
+#           NẾU cleaned.isdigit(): phone <- "******" + cleaned[6:]
+#           NGƯỢC LẠI            : phone <- "Invalid Format"
+#           Thêm dict vào danh sách
+#       RETURN danh sách nhân viên
+#
+#   VÒNG LẶP CHÍNH:
+#       Hiển thị menu
+#       choice <- input()
+#       "1" -> in raw_data
+#       "2" -> gọi parse_employees(), in bảng báo cáo căn lề f-string
+#       "3" -> nhập mã tìm kiếm, .strip().upper(), duyệt danh sách so khớp
+#       "4" -> thoát
+#       else -> thông báo lỗi, tiếp tục vòng lặp
+
 # Dữ liệu thô: mỗi nhân viên phân cách bởi "|", các trường bởi ";"
 # Cấu trúc: ID ; Họ tên ; Số điện thoại ; Phòng ban
-
 raw_data = " eMP-001; nguyen van a ;0987654321;sale | Emp-002; Tran Thi B; 0912-345-678 ; mkt | EMP-003 ; le van C ; 0988abc123 ; IT "
 
 
@@ -27,7 +73,7 @@ def parse_employees():
             # Hợp lệ: che 6 số đầu bằng dấu *
             phone_display = "*" * 6 + cleaned_phone[6:]
         else:
-            # Chứa ký tự không phải số -> định dạng không hợp lệ
+            # Chứa ký tự không phải số → định dạng không hợp lệ
             phone_display = "Invalid Format"
 
         employees.append({
